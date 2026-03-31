@@ -1,4 +1,6 @@
 // Enemy words — short, satisfying to type, themed around space/passage
+import type { EnemyType } from '../game/enemytypes';
+
 const WORDS_BY_TIER: string[][] = [
   // Tier 0: very short (levels 1-3)
   [
@@ -23,10 +25,51 @@ const WORDS_BY_TIER: string[][] = [
     'chromatic', 'celestial', 'continuum', 'magnitude', 'frequency',
     'recursive', 'substrate', 'filament', 'manifold', 'algorithm',
   ],
+  // Tier 3: boss words (very long, thematic)
+  [
+    'constellation', 'infrastructure', 'electromagnetic', 'transcendence',
+    'crystallography', 'metamorphosis', 'perpendicular', 'consciousness',
+    'kaleidoscope', 'revolutionary', 'extraordinary', 'incandescent',
+  ],
 ];
 
-export function pickWord(level: number): string {
-  // Bias toward harder tiers as level increases
+// Fast enemies use only short words
+const FAST_WORDS = [
+  'zap', 'orb', 'ray', 'jet', 'pip', 'hex', 'jab', 'vim',
+  'ash', 'dew', 'ink', 'fog', 'gem', 'axe', 'eon', 'dusk',
+];
+
+// Splitter words — compound-ish, split into two halves
+const SPLITTER_WORDS: [string, string, string][] = [
+  ['starfield', 'star', 'field'],
+  ['darkflow', 'dark', 'flow'],
+  ['sunburst', 'sun', 'burst'],
+  ['skyfall', 'sky', 'fall'],
+  ['deadlock', 'dead', 'lock'],
+  ['firewall', 'fire', 'wall'],
+  ['backbone', 'back', 'bone'],
+  ['mainframe', 'main', 'frame'],
+  ['downlink', 'down', 'link'],
+  ['hardwire', 'hard', 'wire'],
+  ['darkstar', 'dark', 'star'],
+  ['rimworld', 'rim', 'world'],
+];
+
+export function pickWord(level: number, type?: EnemyType, forceTier?: number): string {
+  if (type === 'fast') {
+    return FAST_WORDS[Math.floor(Math.random() * FAST_WORDS.length)];
+  }
+
+  if (type === 'splitter') {
+    const entry = SPLITTER_WORDS[Math.floor(Math.random() * SPLITTER_WORDS.length)];
+    return entry[0]; // full word
+  }
+
+  if (forceTier !== undefined && forceTier < WORDS_BY_TIER.length) {
+    const pool = WORDS_BY_TIER[forceTier];
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
   let tier: number;
   const roll = Math.random();
   if (level < 3) {
@@ -38,4 +81,11 @@ export function pickWord(level: number): string {
   }
   const pool = WORDS_BY_TIER[tier];
   return pool[Math.floor(Math.random() * pool.length)];
+}
+
+export function getSplitChildren(word: string): [string, string] | null {
+  for (const entry of SPLITTER_WORDS) {
+    if (entry[0] === word) return [entry[1], entry[2]];
+  }
+  return null;
 }
