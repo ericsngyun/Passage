@@ -84,7 +84,7 @@ export function drawParticles(ctx: CanvasRenderingContext2D) {
   ctx.textAlign = 'center';
   for (const ft of floatingTexts) {
     const alpha = (ft.life / ft.maxLife) * 0.9;
-    ctx.fillStyle = `rgba(240,200,90,${alpha})`;
+    ctx.fillStyle = `rgba(0,255,200,${alpha})`;
     ctx.fillText(ft.text, ft.x, ft.y);
   }
   ctx.textAlign = 'left';

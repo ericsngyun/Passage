@@ -45,9 +45,14 @@ export function drawWalls(
 
     // Depth cue: wall text fades based on distance from player row
     const distFromPlayer = Math.abs(i - playerRow);
-    const alpha = 0.12 + 0.20 * Math.max(0, 1 - distFromPlayer / 15);
+    const alpha = 0.10 + 0.18 * Math.max(0, 1 - distFromPlayer / 15);
 
-    ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
+    // Neon tint: walls shift between cool purple and teal based on row
+    const tint = (r % 20) / 20;
+    const rr = Math.round(100 + 80 * tint);
+    const gg = Math.round(180 - 60 * tint);
+    const bb = Math.round(220 + 35 * tint);
+    ctx.fillStyle = `rgba(${rr},${gg},${bb},${alpha.toFixed(3)})`;
 
     const leftEdge = canvasW / 2 - mw / 2;
     const rightEdge = canvasW / 2 + mw / 2;
