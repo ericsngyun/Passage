@@ -10,6 +10,9 @@ export interface Enemy {
   fromLeft: boolean;
   alive: boolean;
   typed: number;   // number of characters typed so far
+  age: number;     // time alive (s) — used for zigzag
+  zigFreq: number; // zigzag frequency
+  zigAmp: number;  // zigzag amplitude (px)
 }
 
 const enemies: Enemy[] = [];
@@ -42,6 +45,9 @@ export function spawnEnemy(level: number, canvasW: number, canvasH: number) {
     fromLeft,
     alive: true,
     typed: 0,
+    age: 0,
+    zigFreq: 2 + Math.random() * 3,
+    zigAmp: 10 + Math.random() * 20,
   });
 }
 
@@ -55,6 +61,8 @@ export function updateEnemies(dt: number, _canvasW: number, playerX: number): En
       continue;
     }
 
+    e.age += dt;
+
     // Move toward center
     if (e.fromLeft) {
       e.x += e.speed * dt;
@@ -62,8 +70,8 @@ export function updateEnemies(dt: number, _canvasW: number, playerX: number): En
       e.x -= e.speed * dt;
     }
 
-    // Drift downward slightly
-    e.y += 8 * dt;
+    // Zigzag drift — enemies weave vertically as they approach
+    e.y += 8 * dt + Math.cos(e.age * e.zigFreq) * e.zigAmp * dt;
 
     // Check if reached player center
     if (e.fromLeft && e.x >= playerX) {

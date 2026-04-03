@@ -21,10 +21,10 @@ canvas.style.top = '0';
 canvas.style.left = '0';
 canvas.style.width = '100%';
 canvas.style.height = '100%';
-canvas.style.background = '#030408';
+canvas.style.background = '#0a0612';
 document.body.style.margin = '0';
 document.body.style.overflow = 'hidden';
-document.body.style.background = '#030408';
+document.body.style.background = '#0a0612';
 document.body.appendChild(canvas);
 
 const ctx = canvas.getContext('2d')!;
@@ -82,9 +82,16 @@ document.addEventListener('keydown', (e) => {
       passage.expand(enemy.y, expandAmt);
       addRipple(Math.floor(enemy.y / passage.ROW_H) % passage.ROWS, expandAmt * 0.3);
       gs.score += enemy.word.length * 10 * gs.combo;
-      burst(enemy.x, enemy.y, 12 + gs.combo * 3);
+      // Particle color cycles through cyan/green/magenta based on combo
+      const burstColors: [number, number, number][] = [[0, 255, 200], [0, 220, 255], [255, 60, 180], [180, 120, 255]];
+      const burstColor = burstColors[gs.combo % burstColors.length];
+      burst(enemy.x, enemy.y, 14 + gs.combo * 4, burstColor);
       if (gs.combo > 1) {
         floatText(`×${gs.combo}`, enemy.x, enemy.y - 10);
+      }
+      // Combo surge — high combos temporarily boost scroll speed
+      if (gs.combo >= 3) {
+        gs.scrollSpeed = Math.min(80, gs.scrollSpeed + gs.combo * 0.5);
       }
     }
   }
@@ -151,9 +158,9 @@ function update(dt: number) {
       passage.tighten(40);
       gs.combo = 0;
       gs.shakeTimer = 0.3;
-      gs.shakeIntensity = 6;
-      gs.hitFlashTimer = 0.08;
-      burst(e.x, e.y, 8, [255, 80, 80]);
+      gs.shakeIntensity = 8;
+      gs.hitFlashTimer = 0.1;
+      burst(e.x, e.y, 10, [255, 40, 80]);
     }
 
     // Physics
@@ -201,7 +208,7 @@ function render() {
   }
 
   // Clear
-  ctx.fillStyle = '#030408';
+  ctx.fillStyle = '#0a0612';
   ctx.fillRect(-10, -10, canvasW + 20, canvasH + 20);
 
   // Passage glow
@@ -218,9 +225,17 @@ function render() {
     drawHUD(ctx, gs, canvasW, canvasH);
   }
 
-  // Hit flash
+  // Hit flash — deep magenta
   if (gs.hitFlashTimer > 0) {
-    ctx.fillStyle = `rgba(255,40,40,${0.15 * (gs.hitFlashTimer / 0.08)})`;
+    ctx.fillStyle = `rgba(180,0,80,${0.18 * (gs.hitFlashTimer / 0.08)})`;
+    ctx.fillRect(0, 0, canvasW, canvasH);
+  }
+
+  // Danger pulse — walls glow red when passage is narrow
+  const playerPassageW = passage.current[playerRow % passage.ROWS];
+  if (playerPassageW < 100 && gs.phase === Phase.Playing) {
+    const dangerAlpha = 0.06 * (1 - playerPassageW / 100) * (0.7 + 0.3 * Math.sin(globalTime * 8));
+    ctx.fillStyle = `rgba(255,20,20,${dangerAlpha.toFixed(3)})`;
     ctx.fillRect(0, 0, canvasW, canvasH);
   }
 
@@ -235,12 +250,12 @@ function render() {
 }
 
 function drawPassageGlow(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  const grad = ctx.createLinearGradient(w / 2 - 100, 0, w / 2 + 100, 0);
-  grad.addColorStop(0, 'rgba(90,180,255,0)');
-  grad.addColorStop(0.4, 'rgba(90,180,255,0.03)');
-  grad.addColorStop(0.5, 'rgba(90,180,255,0.04)');
-  grad.addColorStop(0.6, 'rgba(90,180,255,0.03)');
-  grad.addColorStop(1, 'rgba(90,180,255,0)');
+  const grad = ctx.createLinearGradient(w / 2 - 120, 0, w / 2 + 120, 0);
+  grad.addColorStop(0, 'rgba(0,255,140,0)');
+  grad.addColorStop(0.3, 'rgba(0,255,140,0.025)');
+  grad.addColorStop(0.5, 'rgba(0,255,180,0.05)');
+  grad.addColorStop(0.7, 'rgba(0,255,140,0.025)');
+  grad.addColorStop(1, 'rgba(0,255,140,0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 }
@@ -261,22 +276,22 @@ function drawEnemyWords(ctx: CanvasRenderingContext2D) {
 
       if (e.fromLeft) {
         ctx.textAlign = 'left';
-        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        ctx.fillStyle = 'rgba(0,255,200,0.95)';
         ctx.fillText(prefix, e.x, e.y);
         const prefixW = ctx.measureText(prefix).width;
-        ctx.fillStyle = 'rgba(240,200,90,0.9)';
+        ctx.fillStyle = 'rgba(255,60,180,0.9)';
         ctx.fillText(rest, e.x + prefixW, e.y);
       } else {
         ctx.textAlign = 'left';
         const fullW = ctx.measureText(e.word).width;
         const prefixW = ctx.measureText(prefix).width;
-        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        ctx.fillStyle = 'rgba(0,255,200,0.95)';
         ctx.fillText(prefix, e.x - fullW, e.y);
-        ctx.fillStyle = 'rgba(240,200,90,0.9)';
+        ctx.fillStyle = 'rgba(255,60,180,0.9)';
         ctx.fillText(rest, e.x - fullW + prefixW, e.y);
       }
     } else {
-      ctx.fillStyle = 'rgba(240,200,90,0.9)';
+      ctx.fillStyle = 'rgba(255,60,180,0.9)';
       ctx.textAlign = e.fromLeft ? 'left' : 'right';
       ctx.fillText(e.word, e.x, e.y);
     }
